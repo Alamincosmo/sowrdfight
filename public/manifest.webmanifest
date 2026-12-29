@@ -1,0 +1,10 @@
+{
+  "name": "Sword Fighter", "short_name": "Sword Fighter", "description": "Six enemies guard the road to the peak.",
+  "id": "./", "start_url": "./", "scope": "./", "display": "fullscreen", "display_override": ["fullscreen", "standalone"], "orientation": "landscape",
+  "background_color": "#10181f", "theme_color": "#10181f", "categories": ["games"],
+  "icons": [
+    { "src": "./ui/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./ui/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./ui/icon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

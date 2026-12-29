@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content" />
+  <title>Sword Fighter</title>
+  <meta name="description" content="A sword fighting game. Six enemies stand between the rain court and the mountain peak." />
+  <meta name="theme-color" content="#10181f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sword Fighter" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./ui/icon-192.png" />
+  <link rel="apple-touch-icon" href="./ui/icon-apple.png" />
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+
+  <div id="hud" hidden>
+    <div class="side left" data-side="0">
+      <div class="who"><b>You</b><span class="pips"><i></i><i></i></span></div>
+      <div class="sword"><span class="grip"></span><div class="bar hp"><b class="ghost"></b><b class="fill"></b></div></div>
+      <div class="small"><div class="bar stamina"><b class="fill"></b></div><span>Stamina</span></div>
+      <div class="small"><div class="bar meter"><b class="fill"></b></div><span class="rush">Ember rush</span></div>
+    </div>
+    <div class="middle"><div id="clock">60</div><button id="pause" aria-label="Pause"><i></i><i></i></button></div>
+    <div class="side right" data-side="1">
+      <div class="who"><span class="pips"><i></i><i></i></span><b id="foe-name">Enemy</b></div>
+      <div class="sword"><span class="grip"></span><div class="bar hp"><b class="ghost"></b><b class="fill"></b></div></div>
+      <div class="small"><div class="bar stamina"><b class="fill"></b></div><span>Stamina</span></div>
+      <div class="small"><div class="bar meter"><b class="fill"></b></div><span class="rush">Ember rush</span></div>
+    </div>
+    <div class="call left" data-call="0"></div>
+    <div class="call right" data-call="1"></div>
+    <div id="banner" role="status"></div>
+    <div id="did"></div>
+    <div id="prompt" hidden></div>
+    <div id="lesson" hidden>
+      <div><h2 id="lesson-name"></h2><div class="keys" id="lesson-keys"></div></div>
+      <div><p id="lesson-text"></p><p class="lesson-foot"><span id="lesson-count"></span><button id="lesson-next">Next move <kbd>N</kbd></button></p></div>
+    </div>
+  </div>
+  <div id="touch" hidden></div>
+
+  <main id="menu" data-screen="title">
+    <picture id="poster"><source media="(max-width: 950px)" srcset="./ui/title-900.webp" /><img src="./ui/title-1600.webp" alt="" fetchpriority="high" decoding="sync" /></picture>
+    <div id="embers" aria-hidden="true"></div>
+
+    <section data-view="title">
+      <h1>Sword<br />Fighter</h1>
+      <p class="lead">Six enemies guard the road to the peak.</p>
+      <div class="stack">
+        <button class="btn jade big" id="play">Play</button>
+        <button class="btn" id="train">Training</button>
+        <button class="btn" id="moves">Moves</button>
+        <button class="btn" id="settings">Settings</button>
+        <button class="btn gold" id="install" hidden>Install game</button>
+      </div>
+      <p class="credit"><span id="offline"></span> Fighter models made with <a href="https://www.meshy.ai" target="_blank" rel="noopener">Meshy</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, changed for this game.</p>
+    </section>
+
+    <section data-view="map" hidden>
+      <header><button class="btn round back" aria-label="Back"></button><h2>The road to the peak</h2><p class="purse"><i class="star on"></i><b id="stars">0</b> of 18</p></header>
+      <div id="road"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="road-under" /><path class="road-all" /><path class="road-done" /></svg></div>
+      <div class="plate" id="stop">
+        <div class="stop-text"><h3 id="stop-name"></h3><p id="stop-hint"></p></div>
+        <fieldset id="levels"><legend>Level</legend>
+          <label><input type="radio" name="level" value="easy" /><span>Easy<em><i class="star"></i></em></span></label>
+          <label><input type="radio" name="level" value="normal" checked /><span>Normal<em><i class="star"></i><i class="star"></i></em></span></label>
+          <label><input type="radio" name="level" value="hard" /><span>Hard<em><i class="star"></i><i class="star"></i><i class="star"></i></em></span></label>
+        </fieldset>
+        <button class="btn jade big" id="fight">Fight</button>
+      </div>
+    </section>
+
+    <section data-view="moves" hidden>
+      <header><button class="btn round back" aria-label="Back"></button><h2>Moves</h2></header>
+      <div id="move-list"></div>
+    </section>
+
+    <section data-view="settings" hidden>
+      <div class="plate">
+        <header><button class="btn round back" aria-label="Back"></button><h2>Settings</h2></header>
+        <div class="options">
+          <label><input type="checkbox" id="sound" checked /><i></i>Sound</label>
+          <label><input type="checkbox" id="music" checked /><i></i>Music</label>
+          <label><input type="checkbox" id="flashes" /><i></i>Impact flashes</label>
+        </div>
+        <div class="pad" aria-label="Keyboard and mouse">
+          <div class="board">
+            <span class="key">Q<small>Kick</small></span><span class="key move">W<small>Jump</small></span><span class="key">E<small>Slam</small></span><span class="key">R<small>Throw</small></span>
+            <span class="key move">A<small>Left</small></span><span class="key move">S<small>Crouch</small></span><span class="key move">D<small>Right</small></span><span class="key gold">F<small>Rush</small></span>
+            <span class="key wide">Space<small>Dodge roll</small></span>
+          </div>
+          <div class="mouse"><span>Slash</span><span>Block</span><small>Hold left for a heavy slash</small></div>
+        </div>
+        <button class="btn" id="erase">Start the road again</button>
+      </div>
+    </section>
+
+    <section data-view="pause" hidden>
+      <div class="plate">
+        <h2>Paused</h2><p id="pause-text"></p>
+        <button class="btn jade big" id="resume">Resume</button>
+        <button class="btn" id="restart">Restart</button>
+        <button class="btn" id="pause-moves">Moves</button>
+        <button class="btn" id="pause-settings">Settings</button>
+        <button class="btn" id="leave">Leave</button>
+      </div>
+    </section>
+
+    <section data-view="result" hidden>
+      <div class="plate">
+        <div class="won"><i class="star"></i><i class="star"></i><i class="star"></i></div>
+        <h2 id="result-title"></h2><p id="result-text"></p>
+        <button class="btn jade big" id="next">Next enemy</button>
+        <button class="btn" id="again">Fight again</button>
+        <button class="btn" id="to-map">Map</button>
+      </div>
+    </section>
+    <p id="note" role="status" hidden></p>
+  </main>
+  <aside id="shown" hidden><h2 id="shown-name"></h2><div class="keys" id="shown-keys"></div><p id="shown-text"></p></aside>
+</div>
+<script type="module" src="/src/boot.ts"></script>
+</body>
+</html>

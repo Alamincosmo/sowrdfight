@@ -1,0 +1,4 @@
+node_modules
+dist
+# Raw art, 3D sources and the original recordings: 205 MB the game does not need, and the recordings may not be passed on as they are.
+art
